@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WeatherRisk India — Intelligent Weather Risk Dashboard</title>
+  <meta name="description" content="Real-time AI-powered weather risk prediction across Indian states. AQI analysis, temperature forecasts, rain predictions and severity index." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Animated background particles -->
+  <div class="bg-particles" id="bgParticles"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="nav-icon">🌦️</span>
+      <span class="nav-title">WeatherRisk <span class="nav-accent">India</span></span>
+    </div>
+    <div class="nav-actions">
+      <div class="location-pill" id="locationPill">
+        <span class="loc-icon">📍</span>
+        <span id="locationText">Detecting location...</span>
+      </div>
+      <button class="refresh-btn" id="refreshBtn" title="Refresh data">
+        <span class="refresh-icon">↻</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero Banner -->
+  <header class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">🤖 ML-Powered Predictions</div>
+      <h1 class="hero-title">India Weather Risk <span class="gradient-text">Intelligence</span></h1>
+      <p class="hero-subtitle">Real-time AQI analysis · Temperature forecasting · Rain prediction · Severity index</p>
+      <div class="hero-stats" id="heroStats">
+        <div class="hero-stat shimmer-box"><div class="shimmer"></div></div>
+        <div class="hero-stat shimmer-box"><div class="shimmer"></div></div>
+        <div class="hero-stat shimmer-box"><div class="shimmer"></div></div>
+      </div>
+    </div>
+    <div class="hero-globe">🌏</div>
+  </header>
+
+  <!-- Search & Filter -->
+  <section class="search-section">
+    <div class="search-container">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search state or city..." autocomplete="off" />
+        <button class="clear-btn" id="clearSearch">✕</button>
+      </div>
+      <div class="filter-chips">
+        <button class="chip active" data-filter="all">All States</button>
+        <button class="chip" data-filter="high">🔴 High Risk</button>
+        <button class="chip" data-filter="moderate">🟡 Moderate</button>
+        <button class="chip" data-filter="low">🟢 Low Risk</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- States Grid -->
+  <main class="states-container">
+    <div class="section-header">
+      <h2 class="section-title">State Dashboard</h2>
+      <span class="states-count" id="statesCount">Loading...</span>
+    </div>
+    <div class="states-grid" id="statesGrid">
+      <!-- Shimmer placeholders -->
+      <div class="state-card shimmer-card"><div class="shimmer"></div></div>
+      <div class="state-card shimmer-card"><div class="shimmer"></div></div>
+      <div class="state-card shimmer-card"><div class="shimmer"></div></div>
+      <div class="state-card shimmer-card"><div class="shimmer"></div></div>
+      <div class="state-card shimmer-card"><div class="shimmer"></div></div>
+      <div class="state-card shimmer-card"><div class="shimmer"></div></div>
+    </div>
+    <!-- Error state -->
+    <div class="error-banner hidden" id="errorBanner">
+      <span class="error-icon">⚠️</span>
+      <div>
+        <strong>Could not load data</strong>
+        <p>Make sure the backend server is running on port 5000.</p>
+      </div>
+      <button class="retry-btn" onclick="loadStates()">Retry</button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <p>🌦️ <strong>WeatherRisk India</strong> — AI-powered weather intelligence</p>
+      <p class="footer-sub">Data sourced from CPCB real-time AQI network · ML predictions based on historical climate records 1990–2022</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>State Weather Detail — WeatherRisk India</title>
+  <meta name="description" content="Detailed weather risk analysis, AQI breakdown, temperature forecast and severity index for Indian states." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="bg-particles" id="bgParticles"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <a href="/" class="back-btn">← Back</a>
+      <span class="nav-icon">🌦️</span>
+      <span class="nav-title">WeatherRisk <span class="nav-accent">India</span></span>
+    </div>
+    <div class="nav-actions">
+      <button class="refresh-btn" id="refreshBtn" title="Refresh predictions">
+        <span class="refresh-icon">↻</span> Refresh
+      </button>
+    </div>
+  </nav>
+
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loader-content">
+      <div class="loader-spinner"></div>
+      <p class="loader-text">Running ML predictions...</p>
+      <p class="loader-sub" id="loaderSub">Analyzing climate data</p>
+    </div>
+  </div>
+
+  <!-- State Header -->
+  <header class="state-header" id="stateHeader">
+    <div class="state-header-left">
+      <div class="state-badge" id="stateBadge">📍</div>
+      <div class="state-title-block">
+        <h1 class="state-name" id="stateName">Loading...</h1>
+        <p class="state-subtitle" id="stateSubtitle">Fetching data...</p>
+      </div>
+    </div>
+    <div class="state-header-right">
+      <div class="header-temp" id="headerTemp">--°C</div>
+      <div class="header-aqi-badge" id="headerAqi">AQI --</div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard -->
+  <main class="dashboard" id="dashboard">
+
+    <!-- Top Row: Quick Stats -->
+    <section class="quick-stats" id="quickStats">
+      <div class="stat-card glass-card" id="tempCard">
+        <div class="stat-icon">🌡️</div>
+        <div class="stat-info">
+          <div class="stat-value" id="currentTemp">--°C</div>
+          <div class="stat-label">Current Temp</div>
+          <div class="stat-sub" id="tempRange">--</div>
+        </div>
+      </div>
+      <div class="stat-card glass-card" id="aqiCard">
+        <div class="stat-icon">💨</div>
+        <div class="stat-info">
+          <div class="stat-value" id="aqiValue">--</div>
+          <div class="stat-label">AQI Score</div>
+          <div class="stat-sub" id="aqiLabel">--</div>
+        </div>
+      </div>
+      <div class="stat-card glass-card" id="rainCard">
+        <div class="stat-icon" id="rainIcon">🌦️</div>
+        <div class="stat-info">
+          <div class="stat-value" id="rainProb">--%</div>
+          <div class="stat-label">Rain Probability</div>
+          <div class="stat-sub" id="rainLabel">--</div>
+        </div>
+      </div>
+      <div class="stat-card glass-card" id="severityCardSmall">
+        <div class="stat-icon" id="severityEmoji">⚡</div>
+        <div class="stat-info">
+          <div class="stat-value" id="severityScore">--</div>
+          <div class="stat-label">Risk Score</div>
+          <div class="stat-sub" id="severityLabel">--</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Middle Row: Charts -->
+    <section class="charts-row">
+
+      <!-- Temperature Forecast Chart -->
+      <div class="chart-card glass-card">
+        <div class="chart-header">
+          <div>
+            <h3 class="chart-title">Temperature Forecast</h3>
+            <p class="chart-sub">Next 72 hours · ML predicted (Linear Regression)</p>
+          </div>
+          <div class="chart-badge csv-badge" id="csvBadge">📊 Real CSV Data</div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="tempChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Severity Index -->
+      <div class="severity-card glass-card">
+        <div class="chart-header">
+          <div>
+            <h3 class="chart-title">⚡ Severity Index</h3>
+            <p class="chart-sub">Combined weather risk score</p>
+          </div>
+        </div>
+        <div class="severity-gauge-wrap">
+          <canvas id="severityGauge" width="220" height="220"></canvas>
+          <div class="severity-center">
+            <div class="severity-number" id="gaugeNumber">--</div>
+            <div class="severity-cat" id="gaugeCat">Loading</div>
+          </div>
+        </div>
+        <div class="severity-breakdown" id="severityBreakdown">
+          <div class="breakdown-item">
+            <span>🌫️ AQI Weight</span>
+            <div class="breakdown-bar"><div class="breakdown-fill" id="aqiBreakBar" style="width:0%"></div></div>
+            <span id="aqiBreakVal">--</span>
+          </div>
+          <div class="breakdown-item">
+            <span>🌧️ Rain Weight</span>
+            <div class="breakdown-bar"><div class="breakdown-fill rain-fill" id="rainBreakBar" style="width:0%"></div></div>
+            <span id="rainBreakVal">--</span>
+          </div>
+          <div class="breakdown-item">
+            <span>🌡️ Temp Weight</span>
+            <div class="breakdown-bar"><div class="breakdown-fill temp-fill" id="tempBreakBar" style="width:0%"></div></div>
+            <span id="tempBreakVal">--</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Row -->
+    <section class="bottom-row">
+
+      <!-- Pollution Bar Chart -->
+      <div class="chart-card glass-card">
+        <div class="chart-header">
+          <div>
+            <h3 class="chart-title">🏭 Pollution Breakdown</h3>
+            <p class="chart-sub">Average pollutant concentrations (μg/m³)</p>
+          </div>
+          <div class="aqi-badge-detail" id="aqiBadgeDetail">--</div>
+        </div>
+        <div class="chart-wrap chart-wrap-sm">
+          <canvas id="pollutionChart"></canvas>
+        </div>
+        <div class="who-note" id="whoNote">WHO classification: --</div>
+      </div>
+
+      <!-- Rain Prediction Card -->
+      <div class="rain-detail-card glass-card">
+        <div class="chart-header">
+          <div>
+            <h3 class="chart-title">🌧️ Rain Prediction</h3>
+            <p class="chart-sub">Logistic Regression classifier</p>
+          </div>
+        </div>
+        <div class="rain-result" id="rainResult">
+          <div class="rain-big-icon" id="rainBigIcon">⏳</div>
+          <div class="rain-verdict" id="rainVerdict">Loading...</div>
+          <div class="rain-prob-bar-wrap">
+            <div class="rain-prob-bar">
+              <div class="rain-prob-fill" id="rainProbFill" style="width:0%"></div>
+            </div>
+            <div class="rain-prob-labels">
+              <span>No Rain</span><span>Rain</span>
+            </div>
+          </div>
+          <div class="rain-stats">
+            <div class="rain-stat">
+              <span class="rs-label">Probability</span>
+              <span class="rs-value" id="rainProbNum">--%</span>
+            </div>
+            <div class="rain-stat">
+              <span class="rs-label">Confidence</span>
+              <span class="rs-value" id="rainConf">--%</span>
+            </div>
+            <div class="rain-stat">
+              <span class="rs-label">Model</span>
+              <span class="rs-value">LogReg</span>
+            </div>
+          </div>
+        </div>
+        <!-- Historical prcp chart -->
+        <div class="chart-wrap chart-wrap-xs">
+          <canvas id="prcpChart"></canvas>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Data Source Note -->
+    <div class="data-source-note">
+      <span>📊</span>
+      <span id="dataSourceNote">Data: CPCB Real-time AQI · Temperature predictions from historical records (1990–2022)</span>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <p>🌦️ <strong>WeatherRisk India</strong> — AI-powered weather intelligence</p>
+      <p class="footer-sub">ML predictions use Linear Regression (temperature) and Logistic Regression (rain) trained on 30+ years of data</p>
+    </div>
+  </footer>
+
+  <script src="js/charts.js"></script>
+  <script src="js/state.js"></script>
+</body>
+</html>
